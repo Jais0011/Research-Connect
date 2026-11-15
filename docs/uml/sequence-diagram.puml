@@ -1,0 +1,28 @@
+@startuml
+title Student Saves a Research Project
+
+actor Student
+participant "UI component\n(ProjectCard / ProjectDetail)" as UI
+participant "Service logic\n(save-project caller)" as Service
+participant "src/data/savedProjects.ts\nsaveSavedProject()" as Data
+database Firestore
+
+Student -> UI: Click Save for a project
+UI -> Service: saveProject(studentId, projectId)
+Service -> Data: saveSavedProject(studentId, projectId)
+Data -> Data: Build ID: {studentId}_{projectId}
+Data -> Firestore: Query savedProjects for studentId
+Firestore --> Data: Existing saved projects
+
+alt Project is already saved
+  Data --> Service: Return existing SavedProject
+else Project is not saved
+  Data -> Firestore: setDoc(savedProjects/{studentId}_{projectId})
+  Firestore --> Data: Write acknowledged
+  Data --> Service: Return new SavedProject
+end
+
+Service --> UI: Resolve save result
+UI --> Student: Show Saved state
+
+@enduml

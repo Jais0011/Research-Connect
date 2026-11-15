@@ -1,0 +1,177 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function accountPath(userId) {
+      return /databases/$(database)/documents/accounts/$(userId);
+    }
+
+    function isFaculty() {
+      return signedIn()
+        && exists(accountPath(request.auth.uid))
+        && get(accountPath(request.auth.uid)).data.role == "faculty";
+    }
+
+    function isStudent() {
+      return signedIn()
+        && exists(accountPath(request.auth.uid))
+        && get(accountPath(request.auth.uid)).data.role == "student";
+    }
+
+    function isProjectFaculty(projectId) {
+      let path = /databases/$(database)/documents/projects/$(projectId);
+      return signedIn()
+        && exists(path)
+        && get(path).data.facultyId == request.auth.uid
+        && isFaculty();
+    }
+
+    function projectAcceptingApplications(projectId) {
+      let path = /databases/$(database)/documents/projects/$(projectId);
+      return exists(path)
+        && get(path).data.status == "open"
+        && get(path).data.openPositions is number
+        && get(path).data.openPositions > 0;
+    }
+
+    function hasOpeningsWhenOpen(data) {
+      return data.status != "open"
+        || (data.openPositions is number && data.openPositions > 0);
+    }
+
+    function validOptionalGpa(data, fieldName) {
+      return !(fieldName in data)
+        || (data[fieldName] is number
+          && data[fieldName] >= 0
+          && data[fieldName] <= 4);
+    }
+
+    match /accounts/{accountId} {
+      allow read: if owns(accountId);
+      allow create: if owns(accountId)
+        && request.resource.data.id == accountId
+        && request.resource.data.role == "student"
+        && request.resource.data.authProvider == "google";
+      allow update: if owns(accountId)
+        && request.resource.data.id == accountId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.authProvider == resource.data.authProvider;
+      allow delete: if false;
+    }
+
+    match /studentProfiles/{accountId} {
+      allow read: if owns(accountId) || isFaculty();
+      allow create, update: if owns(accountId)
+        && isStudent()
+        && request.resource.data.id == accountId
+        && request.resource.data.accountId == accountId
+        && validOptionalGpa(request.resource.data, "gpa");
+      allow delete: if owns(accountId) && isStudent();
+    }
+
+    match /facultyProfiles/{accountId} {
+      allow read: if signedIn();
+      allow create, update: if owns(accountId)
+        && isFaculty()
+        && request.resource.data.id == accountId
+        && request.resource.data.accountId == accountId;
+      allow delete: if owns(accountId) && isFaculty();
+    }
+
+    match /projects/{projectId} {
+      allow read: if signedIn()
+        && (resource.data.status in ["open", "closed"]
+          || (resource.data.facultyId == request.auth.uid && isFaculty()));
+      allow create: if isFaculty()
+        && request.resource.data.id == projectId
+        && request.resource.data.facultyId == request.auth.uid
+        && request.resource.data.status in ["draft", "open", "closed", "archived"]
+        && hasOpeningsWhenOpen(request.resource.data)
+        && validOptionalGpa(request.resource.data, "gpaMin");
+      allow update: if isFaculty()
+        && resource.data.facultyId == request.auth.uid
+        && request.resource.data.id == projectId
+        && request.resource.data.facultyId == request.auth.uid
+        && request.resource.data.status in ["draft", "open", "closed", "archived"]
+        && hasOpeningsWhenOpen(request.resource.data)
+        && validOptionalGpa(request.resource.data, "gpaMin");
+      allow delete: if false;
+    }
+
+    match /savedProjects/{savedProjectId} {
+      allow read: if owns(resource.data.studentId);
+      allow create: if isStudent()
+        && owns(request.resource.data.studentId)
+        && request.resource.data.id == savedProjectId
+        && request.resource.data.id
+          == request.resource.data.studentId + "_" + request.resource.data.projectId
+        && !request.resource.data.studentId.matches(".*[_/].*")
+        && !request.resource.data.projectId.matches(".*[_/].*")
+        && exists(/databases/$(database)/documents/projects/$(request.resource.data.projectId));
+      allow update: if isStudent()
+        && owns(resource.data.studentId)
+        && request.resource.data.id == savedProjectId
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.projectId == resource.data.projectId
+        && request.resource.data.id
+          == request.resource.data.studentId + "_" + request.resource.data.projectId;
+      allow delete: if isStudent() && owns(resource.data.studentId);
+    }
+
+    match /applications/{applicationId} {
+      allow read: if owns(resource.data.studentId)
+        || isProjectFaculty(resource.data.projectId);
+      allow create: if isStudent()
+        && owns(request.resource.data.studentId)
+        && request.resource.data.id == applicationId
+        && request.resource.data.status in ["draft", "in_progress"]
+        && projectAcceptingApplications(request.resource.data.projectId);
+      allow update: if (
+        isStudent()
+          && owns(resource.data.studentId)
+          && resource.data.status in ["draft", "in_progress"]
+          && request.resource.data.id == applicationId
+          && request.resource.data.studentId == resource.data.studentId
+          && request.resource.data.projectId == resource.data.projectId
+          && request.resource.data.status in ["draft", "in_progress", "submitted"]
+          && (request.resource.data.status != "submitted"
+            || (request.resource.data.accuracyConfirmed == true
+              && projectAcceptingApplications(resource.data.projectId)))
+      ) || (
+        isProjectFaculty(resource.data.projectId)
+          && request.resource.data.id == applicationId
+          && request.resource.data.studentId == resource.data.studentId
+          && request.resource.data.projectId == resource.data.projectId
+          && resource.data.status in ["submitted", "reviewing"]
+          && request.resource.data.status in ["reviewing", "selected", "rejected"]
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["status", "updatedAt"])
+      );
+      allow delete: if isStudent()
+        && owns(resource.data.studentId)
+        && resource.data.status in ["draft", "in_progress"];
+    }
+
+    match /documents/{documentId} {
+      allow read: if owns(resource.data.ownerId)
+        || (resource.data.applicationId is string
+          && exists(/databases/$(database)/documents/applications/$(resource.data.applicationId))
+          && isProjectFaculty(get(/databases/$(database)/documents/applications/$(resource.data.applicationId)).data.projectId));
+      allow create: if owns(request.resource.data.ownerId)
+        && request.resource.data.id == documentId
+        && request.resource.data.kind in ["resume", "transcript"];
+      allow update: if owns(resource.data.ownerId)
+        && request.resource.data.id == documentId
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.kind in ["resume", "transcript"];
+      allow delete: if owns(resource.data.ownerId);
+    }
+  }
+}

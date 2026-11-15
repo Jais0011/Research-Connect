@@ -1,0 +1,215 @@
+@startuml
+title Research Connect - Firestore Class Diagram
+skinparam classAttributeIconSize 0
+hide empty methods
+
+interface BaseModel {
+  +id: string
+  +createdAt?: Timestamp
+  +updatedAt?: Timestamp
+}
+
+enum AccountRole {
+  student
+  faculty
+}
+
+enum PositionType {
+  Paid
+  For_credit
+  Volunteer
+}
+
+enum ProjectStatus {
+  draft
+  open
+  closed
+  archived
+}
+
+enum StudentLevel {
+  undergraduate
+  graduate
+  both
+}
+
+enum MentoredStudentLevel {
+  undergraduate
+  graduate
+}
+
+enum ApplicationStatus {
+  draft
+  in_progress
+  submitted
+  reviewing
+  selected
+  rejected
+  withdrawn
+}
+
+enum ApplicationStep {
+  profile
+  statement
+  documents
+  review
+}
+
+enum DocumentKind {
+  resume
+  transcript
+}
+
+note right of PositionType
+  For_credit represents the
+  TypeScript literal "For credit".
+end note
+
+class Account {
+  +email: string
+  +displayName: string
+  +photoUrl?: string
+  +role: AccountRole
+  +authProvider: "google"
+}
+
+class StudentProfile {
+  +accountId: string
+  +fullName: string
+  +majors: string[]
+  +graduationYear?: number
+  +gpa?: number
+  +skills: string[]
+  +interests: string[]
+  +coursework: string[]
+  +availability: string[]
+  +biography?: string
+  +portfolioUrl?: string
+  +resumeDocumentId?: string
+}
+
+class FacultyProfile {
+  +accountId: string
+  +fullName: string
+  +title: string
+  +department: string
+  +office?: string
+  +preferredContact: string
+  +interests: string[]
+  +biography?: string
+  +mentoringPreferences: string[]
+  +studentLevels: MentoredStudentLevel[]
+  +typicalHoursPerWeek?: string
+  +acceptingStudents: boolean
+}
+
+class Project {
+  +facultyId: string
+  +title: string
+  +department: string
+  +professor: string
+  +professorEmail?: string
+  +description: string
+  +requiredSkills: string[]
+  +preferredMajors: string[]
+  +helpfulCoursework: string[]
+  +experienceLevel?: string
+  +hours: string
+  +term: string
+  +startDate?: string
+  +workArrangement?: string
+  +type: PositionType
+  +status: ProjectStatus
+  +studentLevel: StudentLevel
+  +gpaMin?: number
+  +openPositions: number
+  +howToApply?: string
+}
+
+class SavedProject {
+  +studentId: string
+  +projectId: string
+}
+
+class Application {
+  +studentId: string
+  +projectId: string
+  +status: ApplicationStatus
+  +currentStep: ApplicationStep
+  +completedSteps: ApplicationStep[]
+  +statement?: string
+  +documentIds: string[]
+  +accuracyConfirmed: boolean
+  +submittedAt?: Timestamp
+}
+
+class Document {
+  +ownerId: string
+  +fileName: string
+  +link: string
+  +kind: DocumentKind
+  +applicationId?: string
+}
+
+BaseModel <|.. Account
+BaseModel <|.. StudentProfile
+BaseModel <|.. FacultyProfile
+BaseModel <|.. Project
+BaseModel <|.. SavedProject
+BaseModel <|.. Application
+BaseModel <|.. Document
+
+Account "1" -- "0..1" StudentProfile : accountId
+Account "1" -- "0..1" FacultyProfile : accountId
+FacultyProfile "1" -- "0..*" Project : facultyId
+StudentProfile "1" -- "0..*" SavedProject : studentId
+Project "1" -- "0..*" SavedProject : projectId
+StudentProfile "1" -- "0..*" Application : studentId
+Project "1" -- "0..*" Application : projectId
+Account "1" -- "0..*" Document : ownerId
+StudentProfile "0..1" --> "0..1" Document : resumeDocumentId
+Application "0..1" -- "0..*" Document : applicationId
+
+note right of Account
+  id is the Firebase Authentication UID.
+  A user has a student or faculty role, not both.
+  New Google accounts default to student.
+end note
+
+note right of StudentProfile
+  id equals accountId.
+  GPA is optional; when present it must be
+  between 0.0 and 4.0 inclusive.
+end note
+
+note right of FacultyProfile
+  id equals accountId.
+  Faculty role assignment is admin-controlled.
+end note
+
+note right of Project
+  id is the Firestore document ID.
+  An open project must have openPositions > 0.
+  Optional gpaMin must be between 0.0 and 4.0.
+  Derived values like match scores, profile strength,
+  and counts are not stored by this model.
+end note
+
+note right of SavedProject
+  id = {studentId}_{projectId}.
+  IDs containing '_' or '/' are rejected so the
+  deterministic ID remains unambiguous.
+end note
+
+note right of Application
+  id is the Firestore document ID.
+  Application documents are linked by documentIds;
+  Document.applicationId is optional.
+end note
+
+note right of Document
+  id is the Firestore document ID.
+  Only fileName and link are stored; there are
+  no uploads or file bytes in this sprint.
+end note
+@enduml

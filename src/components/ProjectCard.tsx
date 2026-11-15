@@ -1,9 +1,9 @@
-import type { Project } from "../types"
+import type { ProjectView } from "../types"
 
 interface ProjectCardProps {
-  project: Project
+  project: ProjectView
   selected: boolean
-  onSelect: (id: number) => void
+  onSelect: (id: string) => void
 }
 
 // First letters of the first two words, e.g. "Computer Science" -> "CS".
@@ -35,7 +35,7 @@ export function ProjectCard({ project, selected, onSelect }: ProjectCardProps) {
         <p className="professor">{project.professor}</p>
         <p>{project.description}</p>
         <div className="tag-row">
-          {project.tags.map((tag) => (
+          {project.requiredSkills.map((tag) => (
             <span key={tag}>{tag}</span>
           ))}
         </div>

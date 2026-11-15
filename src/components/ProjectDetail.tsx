@@ -1,9 +1,9 @@
-import type { Project } from "../types"
+import type { ProjectView } from "../types"
 
 // Side panel with details for the selected project.
 // Issue #4 (View project details) adds GPA, open positions, how to apply,
 // contact email, and "Not specified" handling for empty fields.
-export function ProjectDetail({ project }: { project: Project }) {
+export function ProjectDetail({ project }: { project: ProjectView }) {
   return (
     <aside className="project-detail" aria-label="Project details">
       <div className={`detail-banner ${project.tone}`}>
@@ -30,7 +30,7 @@ export function ProjectDetail({ project }: { project: Project }) {
       <p>{project.description}</p>
       <h4>Skills you will build</h4>
       <div className="tag-row">
-        {project.tags.map((tag) => (
+        {project.requiredSkills.map((tag) => (
           <span key={tag}>{tag}</span>
         ))}
       </div>

@@ -1,20 +1,26 @@
-import type { Project } from "../types"
+import type { ProjectView } from "../types"
 
 // Sample research projects used until the app has a backend.
 // The first three match the Figma prototype. The last two cover cases the
 // issues need to handle: a closed project and a project with missing fields.
-export const projects: Project[] = [
+export const projects: ProjectView[] = [
   {
-    id: 1,
+    id: "project-1",
+    facultyId: "faculty-1",
     title: "Machine Learning for Healthcare",
     department: "Computer Science",
     professor: "Dr. Maya Chen",
     professorEmail: "maya.chen@charlotte.edu",
     description:
       "Explore machine learning techniques to improve early disease detection using de-identified health data.",
-    tags: ["Python", "Machine Learning", "Data Analysis"],
+    requiredSkills: ["Python", "Machine Learning", "Data Analysis"],
+    preferredMajors: ["Computer Science", "Data Science"],
+    helpfulCoursework: ["ITSC 3160", "CSCI 3350"],
+    experienceLevel: "Course projects are enough",
     hours: "10–15 hrs/week",
     term: "Fall 2026",
+    startDate: "August 24, 2026",
+    workArrangement: "Hybrid · Woodward Hall",
     type: "For credit",
     status: "open",
     studentLevel: "both",
@@ -24,14 +30,17 @@ export const projects: Project[] = [
     tone: "emerald",
   },
   {
-    id: 2,
+    id: "project-2",
+    facultyId: "faculty-2",
     title: "Urban Heat Mapping",
     department: "Geography & Earth Sciences",
     professor: "Dr. Alex Rivera",
     professorEmail: "alex.rivera@charlotte.edu",
     description:
       "Study Charlotte's urban heat islands with satellite imagery and community sensor data.",
-    tags: ["GIS", "Data Visualization", "Community Research"],
+    requiredSkills: ["GIS", "Data Visualization", "Community Research"],
+    preferredMajors: ["Geography", "Earth Sciences"],
+    helpfulCoursework: [],
     hours: "8–10 hrs/week",
     term: "Fall 2026",
     type: "Paid",
@@ -42,14 +51,17 @@ export const projects: Project[] = [
     tone: "gold",
   },
   {
-    id: 3,
+    id: "project-3",
+    facultyId: "faculty-3",
     title: "Human-Centered Robotics",
     department: "Mechanical Engineering",
     professor: "Dr. Priya Shah",
     professorEmail: "priya.shah@charlotte.edu",
     description:
       "Design and test more intuitive ways for people to collaborate with assistive robots.",
-    tags: ["UX Research", "Robotics", "Prototyping"],
+    requiredSkills: ["UX Research", "Robotics", "Prototyping"],
+    preferredMajors: ["Mechanical Engineering"],
+    helpfulCoursework: [],
     hours: "6–8 hrs/week",
     term: "Spring 2027",
     type: "Volunteer",
@@ -61,14 +73,17 @@ export const projects: Project[] = [
     tone: "blue",
   },
   {
-    id: 4,
+    id: "project-4",
+    facultyId: "faculty-4",
     title: "Network Intrusion Detection",
     department: "Software & Information Systems",
     professor: "Dr. Samuel Okafor",
     professorEmail: "samuel.okafor@charlotte.edu",
     description:
       "Analyze network traffic to build and evaluate models that flag suspicious activity.",
-    tags: ["Python", "Networking", "Cybersecurity"],
+    requiredSkills: ["Python", "Networking", "Cybersecurity"],
+    preferredMajors: ["Software & Information Systems"],
+    helpfulCoursework: [],
     hours: "10 hrs/week",
     term: "Fall 2026",
     type: "Paid",
@@ -80,18 +95,22 @@ export const projects: Project[] = [
     tone: "emerald",
   },
   {
-    id: 5,
+    id: "project-5",
+    facultyId: "faculty-5",
     title: "Campus Accessibility Survey",
     department: "Psychological Science",
     professor: "Dr. Lena Ortiz",
     description:
       "Help design and run a survey about accessibility on campus, then summarize the results.",
-    tags: ["Survey Design", "Qualitative Research"],
+    requiredSkills: ["Survey Design", "Qualitative Research"],
+    preferredMajors: ["Psychological Science"],
+    helpfulCoursework: [],
     hours: "4–6 hrs/week",
     term: "Spring 2027",
     type: "Volunteer",
     status: "open",
     studentLevel: "undergraduate",
+    openPositions: 2,
     tone: "gold",
   },
 ]

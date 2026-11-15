@@ -12,6 +12,7 @@ npm-debug.log*
 # Environment files
 .env
 .env.*
+.env.local
 
 # Editor and OS files
 .DS_Store
@@ -20,3 +21,4 @@ Thumbs.db
 .vscode/*
 !.vscode/mcp.json
 !.vscode/extensions.json
+Research-Connect/
