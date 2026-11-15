@@ -174,7 +174,7 @@ Manual testing against the acceptance criteria:
 - **Figma Make** generated the first version of our interactive prototype from our design sprint work. Our team reviewed and refined it.
 - **Claude** helped turn our user stories into GitHub Issues and created the starter app in the first commit: the project setup, the page layout and styles adapted from the prototype, sample project data, and the starter tests. Our team reviewed this code, ran it, and confirmed the tests pass.
 - **GitHub Copilot** with the **Figma MCP Server**: describe how you used them to plan and build the Sprint 1 feature, and what you changed or fixed in the code they suggested.
-- **Sprint 2:** GitHub Copilot in Agent Mode, with the Figma MCP Server, analyzed the prototype and generated the Firestore models, data functions, security rules, UML diagrams, emulator setup and seed data. Claude helped plan prompts and review the output. The team corrected the AI's suggestions (see docs/design-decisions.md), fixed a PlantUML syntax error, and verified the build and all 27 tests.
+- **Sprint 2:** GitHub Copilot in Agent Mode, with the Figma MCP Server, analyzed the prototype and generated the Firestore models, data functions, security rules, UML diagrams, emulator setup and seed data. The team corrected the AI's suggestions (see docs/design-decisions.md), fixed a PlantUML syntax error, and verified the build and all 27 tests.
 
 ## Team
 
