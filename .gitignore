@@ -12,7 +12,14 @@ npm-debug.log*
 # Environment files
 .env
 .env.*
-.env.local
+!.env.example
+!.env.local.example
+
+# Firebase private credentials
+serviceAccount*.json
+firebase-adminsdk-*.json
+*.pem
+*.key
 
 # Editor and OS files
 .DS_Store
@@ -21,4 +28,8 @@ Thumbs.db
 .vscode/*
 !.vscode/mcp.json
 !.vscode/extensions.json
-Research-Connect/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
