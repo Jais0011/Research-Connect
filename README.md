@@ -14,44 +14,92 @@ ITSC 3155 Software Engineering team project.
 - Firebase Authentication and Cloud Firestore
 - Vitest and React Testing Library (tests)
 
-## Firebase setup
+## Database
 
-Create a Firebase project, enable Google as a sign-in provider, and create a
-Cloud Firestore database. Add the web app configuration to the ignored
-`.env.local` file in the repository root:
+We chose Firebase Firestore because this is a React/Vite app without a backend
+server: Firestore can be accessed directly from the browser, integrates with
+Firebase Authentication, and its document model fits our student/faculty
+profiles, projects, and applications. Each teammate can use the free local
+Firebase Emulator Suite, while the shared development database can use
+Firebase's free Spark plan.
 
-```env
-VITE_FIREBASE_API_KEY=your-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
-VITE_FIREBASE_APP_ID=your-app-id
-VITE_FIREBASE_MEASUREMENT_ID=your-measurement-id
-```
+### Local development setup
 
-`src/firebase.ts` initializes Firebase and exports the Auth and Firestore
-instances. `signInWithGoogle` creates a student account record for a new Google
-user. Faculty accounts must be provisioned with the `faculty` role by a trusted
-administrator; client-side rules do not allow users to grant themselves that
-role.
+1. Install Node.js 22 or newer, then install the Firebase CLI:
 
-Typed models are in `src/models`, and save/load operations are in `src/data`.
-Documents currently store only a file name and link. No upload or Cloud Storage
-integration is included. `firebase.json` connects the Firestore security rules
-and index configuration; deploy them with the Firebase CLI after selecting the
-project:
+   ```bash
+   npm install
+   npm install --global firebase-tools
+   ```
+
+2. Create `.env.local` in the repository root with the Firebase web app
+   configuration. The file is ignored by Git. Set `VITE_USE_EMULATORS=true` so
+   local app and seed-script traffic stays on the emulators:
+
+   ```env
+   VITE_FIREBASE_API_KEY=your-api-key
+   VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=research-connect-522e6
+   VITE_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
+   VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
+   VITE_FIREBASE_APP_ID=your-app-id
+   VITE_FIREBASE_MEASUREMENT_ID=your-measurement-id
+   VITE_USE_EMULATORS=true
+   ```
+
+   Use the team's Firebase web app settings for the first seven values. The
+   project ID must match the configured development project.
+
+3. In a terminal, start Auth and Firestore emulators:
+
+   ```bash
+   npm run emulators
+   ```
+
+   Firestore runs on port 8080 and Auth on port 9099. Keep this terminal open.
+
+4. In a second terminal, load development accounts, profiles, six projects,
+   saved projects, and sample applications:
+
+   ```bash
+   npm run seed
+   ```
+
+   The seed script refuses to run unless emulators are enabled. Its
+   `@research-connect.test` email accounts and password
+   `ResearchConnectEmulatorOnly2026!` are local emulator fixtures only; they
+   are not production credentials.
+
+5. In a third terminal, start the Vite app:
+
+   ```bash
+   npm run dev
+   ```
+
+   `src/firebase.ts` connects to the local emulators only when
+   `VITE_USE_EMULATORS=true`. Set it to `false` (or remove it) to use the
+   configured cloud project.
+
+6. With the emulators running and data seeded, run `npm test`. The saved-project
+   integration test signs in to the Auth emulator, writes through
+   `src/data/savedProjects.ts`, and reads the saved record back from Firestore.
+   Stop the emulator process with Ctrl+C when finished.
+
+The shared Firestore rules and indexes can be deployed to the configured
+development project with:
 
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes
+firebase deploy --only firestore:rules,firestore:indexes --project research-connect-522e6
 ```
 
-The current data functions use single-field queries, so no composite indexes
-are required.
+Google sign-in must also be enabled in Firebase Authentication for cloud
+development. New accounts default to student; faculty roles are assigned by an
+administrator. Documents currently store only a file name and link; file
+uploads are not configured.
 
 ## Installing dependencies
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 git clone https://github.com/Jais0011/Research-Connect.git
@@ -71,6 +119,8 @@ Other commands:
 
 | Command | What it does |
 |---|---|
+| `npm run emulators` | Starts the local Firebase Auth and Firestore emulators |
+| `npm run seed` | Loads sample accounts and application data into the emulators |
 | `npm test` | Runs all tests once |
 | `npm run test:watch` | Re-runs tests every time you save a file |
 | `npm run build` | Checks types and builds the app into `dist/` |
@@ -121,11 +171,10 @@ Manual testing against the acceptance criteria:
 
 ## AI usage disclosure
 
-<!-- Update this as the project goes on. Say what each tool did and what the team changed or checked. -->
-
 - **Figma Make** generated the first version of our interactive prototype from our design sprint work. Our team reviewed and refined it.
 - **Claude** helped turn our user stories into GitHub Issues and created the starter app in the first commit: the project setup, the page layout and styles adapted from the prototype, sample project data, and the starter tests. Our team reviewed this code, ran it, and confirmed the tests pass.
 - **GitHub Copilot** with the **Figma MCP Server**: describe how you used them to plan and build the Sprint 1 feature, and what you changed or fixed in the code they suggested.
+- **Sprint 2:** GitHub Copilot in Agent Mode, with the Figma MCP Server, analyzed the prototype and generated the Firestore models, data functions, security rules, UML diagrams, emulator setup and seed data. Claude helped plan prompts and review the output. The team corrected the AI's suggestions (see docs/design-decisions.md), fixed a PlantUML syntax error, and verified the build and all 27 tests.
 
 ## Team
 
