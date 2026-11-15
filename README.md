@@ -85,6 +85,28 @@ Firebase's free Spark plan.
    `src/data/savedProjects.ts`, and reads the saved record back from Firestore.
    Stop the emulator process with Ctrl+C when finished.
 
+   
+### Credential and Secret Protection
+
+To prevent sensitive information from being accidentally committed or pushed to GitHub, the project uses a `.gitignore` file.
+
+The following files and information are excluded from version control:
+
+- `.env` and other local environment configuration files
+- Firebase service account credentials
+- Private keys (`.pem` and `.key`)
+- Local database files (`.db`, `.sqlite`, `.sqlite3`)
+- Dependencies and build output
+
+The `.env.example` file is committed to GitHub and contains placeholder values to help team members configure their local environments.
+
+Each developer must create their own `.env.local` file using the configuration template. Actual environment files must never be committed or pushed to GitHub.
+
+Firebase Web App configuration values are intended for client-side use and are not equivalent to private administrator credentials. Firebase service account keys and other privileged credentials must remain confidential.
+
+Firestore access is protected through Firebase Authentication and the security rules maintained in `firestore.rules`.
+
+
 The shared Firestore rules and indexes can be deployed to the configured
 development project with:
 
