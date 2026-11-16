@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> research-connect@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 24 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.30 kB
+dist/assets/index-CUxT_ME0.css   12.16 kB │ gzip:  3.28 kB
+dist/assets/index-BB-KGYmh.js   230.73 kB │ gzip: 71.80 kB
+
+✓ built in 129ms
