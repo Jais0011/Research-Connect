@@ -1,15 +1,33 @@
-// Student profile page. Read-only sample data for now.
-// Editing and saving the profile is a future backlog issue.
-const student = {
-  name: "Omar Mayorga",
-  initials: "OM",
-  major: "Computer Science",
-  graduationYear: "2026",
-  gpa: "3.5",
-  skills: ["Machine Learning", "Data Analysis", "Cybersecurity"],
+import type { User } from "firebase/auth"
+
+const fallbackProfile = {
+  name: "Student profile",
+  initials: "ST",
+  major: "Not available",
+  graduationYear: "—",
+  gpa: "—",
+  skills: ["Sign in to load your details"],
 }
 
-export function Profile() {
+export function Profile({ user }: { user: User | null }) {
+  const profile = user
+    ? {
+        name: user.displayName || user.email || fallbackProfile.name,
+        initials:
+          (user.displayName || user.email || "Student")
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((part) => part[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase() || fallbackProfile.initials,
+        major: "Computer Science",
+        graduationYear: "2026",
+        gpa: "3.5",
+        skills: ["Machine Learning", "Data Analysis", "Cybersecurity"],
+      }
+    : fallbackProfile
+
   return (
     <main className="page">
       <div className="page-title">
@@ -23,10 +41,10 @@ export function Profile() {
       </div>
       <div className="profile-layout">
         <aside className="profile-summary">
-          <div className="large-avatar">{student.initials}</div>
-          <h2>{student.name}</h2>
+          <div className="large-avatar">{profile.initials}</div>
+          <h2>{profile.name}</h2>
           <p>
-            {student.major} · Class of {student.graduationYear}
+            {profile.major} · Class of {profile.graduationYear}
           </p>
         </aside>
         <div className="profile-content">
@@ -40,19 +58,19 @@ export function Profile() {
             <div className="form-grid">
               <label>
                 Full name
-                <input disabled value={student.name} readOnly />
+                <input disabled value={profile.name} readOnly />
               </label>
               <label>
                 Major
-                <input disabled value={student.major} readOnly />
+                <input disabled value={profile.major} readOnly />
               </label>
               <label>
                 Graduation year
-                <input disabled value={student.graduationYear} readOnly />
+                <input disabled value={profile.graduationYear} readOnly />
               </label>
               <label>
                 GPA
-                <input disabled value={student.gpa} readOnly />
+                <input disabled value={profile.gpa} readOnly />
               </label>
             </div>
           </section>
@@ -64,7 +82,7 @@ export function Profile() {
               </div>
             </div>
             <div className="tag-row large">
-              {student.skills.map((skill) => (
+              {profile.skills.map((skill) => (
                 <span key={skill}>{skill}</span>
               ))}
             </div>

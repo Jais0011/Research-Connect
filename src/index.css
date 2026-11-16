@@ -139,6 +139,30 @@ textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
 .card-heading { display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; }
 .card-heading h3 { margin-bottom: 0; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.full-width { grid-column: 1 / -1; }
+.sign-in-card { max-width: 560px; margin: 0 auto; padding: 28px; display: grid; gap: 20px; }
+.emulator-signin { display: grid; gap: 16px; }
+.error-banner { background: #fff2f2; border: 1px solid #efc3c3; color: #8a2f2f; border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+.centered-title { justify-content: center; text-align: center; }
+.faculty-panel { background: white; border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 20px; }
+.faculty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.faculty-card { background: #fafdff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.faculty-card-header { display: flex; justify-content: flex-end; }
+.status-badge { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 4px 10px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.status-badge.draft { background: #edf2ff; color: #335ad7; }
+.status-badge.open { background: #e8f7eb; color: #236a48; }
+.status-badge.closed { background: #fff3d8; color: #8a6514; }
+.status-badge.archived { background: #f1f1f1; color: #4d4d4d; }
+.faculty-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.faculty-section-header h2 { margin: 0; font-size: 21px; }
+.faculty-section-header span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.faculty-editor { margin-bottom: 24px; }
+.project-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.project-stats div { background: #f3f7f4; border-radius: 10px; padding: 9px 10px; }
+.project-stats dt { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.project-stats dd { margin: 6px 0 0; font-weight: 700; }
+.archived-panel { background: #fafafa; }
+.archived-card { background: #f8f8f8; }
 
 /* Toast and footer */
 .success-toast { position: fixed; z-index: 200; right: 24px; bottom: 24px; background: #102c23; color: white; padding: 13px 17px; border-radius: 11px; box-shadow: 0 15px 45px rgba(0,0,0,.25); font-size: 12px; font-weight: 700; animation: toast-in .3s ease; }
