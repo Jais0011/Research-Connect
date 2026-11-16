@@ -1,20 +1,116 @@
-import { useState } from "react"
+import type { User } from "firebase/auth"
+import { onAuthStateChanged } from "firebase/auth"
+import { useEffect, useMemo, useState } from "react"
 import { Mark } from "../components/Mark"
+import { auth } from "../firebase"
+import { loadProject } from "../data/projectRecords"
+import { loadSavedProjects, removeSavedProject } from "../data/savedProjects"
+import type { ProjectView } from "../types"
 
 type Tab = "saved" | "progress" | "submitted"
 
-const tabs: [Tab, string, string][] = [
-  ["saved", "Saved", "No saved projects yet"],
-  ["progress", "In progress", "No applications in progress"],
-  ["submitted", "Submitted", "No submitted applications yet"],
+const tabs: [Tab, string][] = [
+  ["saved", "Saved"],
+  ["progress", "In progress"],
+  ["submitted", "Submitted"],
 ]
 
-// My applications page with Saved, In progress, and Submitted tabs.
-// Issue #1 fills the Saved tab, issue #2 fills In progress, and
-// issue #5 (Track my applications) wires up all three tabs and counts.
-export function Applications() {
+function toView(project: any): ProjectView | null {
+  if (!project || !project.id) return null
+  return {
+    ...project,
+    tone: project.tone ?? "emerald",
+  }
+}
+
+export function Applications({ user }: { user: User | null }) {
   const [active, setActive] = useState<Tab>("saved")
-  const current = tabs.find(([id]) => id === active)!
+  const [savedProjects, setSavedProjects] = useState<ProjectView[]>([])
+  const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    let activeRequest = true
+
+    if (!user) {
+      setSavedProjects([])
+      setLoading(false)
+      setError("")
+      return
+    }
+
+    setLoading(true)
+    setError("")
+
+    loadSavedProjects(user.uid)
+      .then(async (records) => {
+        if (!activeRequest) return
+
+        const loaded = await Promise.all(
+          records.map(async (record) => {
+            const project = await loadProject(record.projectId)
+            return toView(project)
+          }),
+        )
+
+        if (activeRequest) {
+          const nextSavedProjects = loaded.filter(Boolean) as ProjectView[]
+          setSavedProjects(nextSavedProjects)
+          setSelectedSavedId((current) =>
+            nextSavedProjects.some((project) => project.id === current)
+              ? current
+              : nextSavedProjects[0]?.id ?? null,
+          )
+        }
+      })
+      .catch(() => {
+        if (activeRequest) setError("Could not load saved projects.")
+      })
+      .finally(() => {
+        if (activeRequest) setLoading(false)
+      })
+
+    return () => {
+      activeRequest = false
+    }
+  }, [user])
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      if (nextUser && !user) {
+        setLoading(false)
+      }
+    })
+
+    return () => unsubscribe()
+  }, [user])
+
+  const counts = useMemo(
+    () => ({
+      saved: savedProjects.length,
+      progress: 0,
+      submitted: 0,
+    }),
+    [savedProjects],
+  )
+
+  const currentTabLabel = tabs.find(([id]) => id === active)?.[1] ?? "Saved"
+  const selectedSavedProject =
+    savedProjects.find((project) => project.id === selectedSavedId) ?? savedProjects[0] ?? null
+
+  async function handleRemoveSaved(projectId: string) {
+    if (!user) return
+
+    try {
+      await removeSavedProject(user.uid, projectId)
+      setSavedProjects((current) =>
+        current.filter((project) => project.id !== projectId),
+      )
+    } catch {
+      setError("Could not remove this saved project.")
+    }
+  }
 
   return (
     <main className="page narrow-page">
@@ -37,18 +133,107 @@ export function Applications() {
             onClick={() => setActive(id)}
           >
             <span>{label}</span>
-            <strong>0</strong>
+            <strong>{counts[id]}</strong>
           </button>
         ))}
       </div>
       <section className="application-list">
-        <div className="empty-state">
-          <Mark />
-          <h3>{current[2]}</h3>
-          <p className="muted">
-            Explore opportunities on the Discover page to get started.
-          </p>
-        </div>
+        {active === "saved" && (
+          <>
+            {loading ? (
+              <div className="empty-state">
+                <Mark />
+                <h3>Loading saved projects...</h3>
+              </div>
+            ) : error ? (
+              <div className="empty-state">
+                <Mark />
+                <h3>Saved projects unavailable</h3>
+                <p className="muted">{error}</p>
+              </div>
+            ) : savedProjects.length === 0 ? (
+              <div className="empty-state">
+                <Mark />
+                <h3>No saved projects yet</h3>
+                <p className="muted">
+                  Explore opportunities on the Discover page to get started.
+                </p>
+              </div>
+            ) : (
+              <>
+                {savedProjects.map((project) => (
+                  <div
+                    className="application-row"
+                    key={project.id}
+                    style={
+                      project.id === selectedSavedId
+                        ? { borderColor: "#94b5a6", boxShadow: "0 0 0 2px rgba(23,100,73,.08)" }
+                        : undefined
+                    }
+                  >
+                    <div className={`mini-art ${project.tone}`}>
+                      {project.department.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="application-info">
+                      <p>{project.department}</p>
+                      <h3>{project.title}</h3>
+                      <span>Led by {project.professor}</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => setSelectedSavedId(project.id)}
+                      >
+                        View
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => void handleRemoveSaved(project.id)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {selectedSavedProject && (
+                  <div className="content-card" style={{ marginTop: 12 }}>
+                    <div className="card-heading">
+                      <div>
+                        <p className="eyebrow">Saved project</p>
+                        <h3>{selectedSavedProject.title}</h3>
+                      </div>
+                    </div>
+                    <p className="muted">{selectedSavedProject.description}</p>
+                    <div className="detail-facts">
+                      <div>
+                        <span>Term</span>
+                        <strong>{selectedSavedProject.term}</strong>
+                      </div>
+                      <div>
+                        <span>Hours</span>
+                        <strong>{selectedSavedProject.hours}</strong>
+                      </div>
+                      <div>
+                        <span>Open</span>
+                        <strong>{selectedSavedProject.openPositions}</strong>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {active !== "saved" && (
+          <div className="empty-state">
+            <Mark />
+            <h3>No {currentTabLabel.toLowerCase()} items yet</h3>
+            <p className="muted">Explore opportunities on the Discover page to get started.</p>
+          </div>
+        )}
       </section>
     </main>
   )

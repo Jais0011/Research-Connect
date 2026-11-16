@@ -4,6 +4,8 @@ interface ProjectCardProps {
   project: ProjectView
   selected: boolean
   onSelect: (id: string) => void
+  isSaved?: boolean
+  onToggleSaved?: () => void
 }
 
 // First letters of the first two words, e.g. "Computer Science" -> "CS".
@@ -17,7 +19,13 @@ export function departmentInitials(department: string) {
 }
 
 // One project in the Discover list.
-export function ProjectCard({ project, selected, onSelect }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  selected,
+  onSelect,
+  isSaved,
+  onToggleSaved,
+}: ProjectCardProps) {
   return (
     <article
       className={`project-card ${selected ? "selected" : ""}`}
@@ -29,7 +37,19 @@ export function ProjectCard({ project, selected, onSelect }: ProjectCardProps) {
       <div className="project-content">
         <div className="project-topline">
           <span>{project.department}</span>
-          {/* Issue #1 (Save projects for later): add the Save button here. */}
+          {onToggleSaved && (
+            <button
+              type="button"
+              className={isSaved ? "saved" : ""}
+              aria-pressed={Boolean(isSaved)}
+              onClick={(event) => {
+                event.stopPropagation()
+                onToggleSaved()
+              }}
+            >
+              {isSaved ? "Saved" : "Save"}
+            </button>
+          )}
         </div>
         <h3>{project.title}</h3>
         <p className="professor">{project.professor}</p>
