@@ -1,0 +1,25 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> research-connect@0.1.0 test:db
+> firebase emulators:exec --config firebase.test.json --project demo-research-connect-tests --only firestore "vitest run --config vitest.database.config.ts"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-research-connect-tests", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run --config vitest.database.config.ts
+
+ RUN  v5.1.0 /workspace/scratch/c31d3af0865e/Research-Connect-main
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:01:56
+   Duration  2.55s (tests 94%, import 6%)
+
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

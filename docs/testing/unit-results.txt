@@ -1,0 +1,45 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> research-connect@0.1.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.0 /workspace/scratch/c31d3af0865e/Research-Connect-main
+
+ ✓ src/models/SavedProject.test.ts > savedProjectId > uses the student and project IDs to create a stable document ID 2ms
+ ✓ src/models/SavedProject.test.ts > savedProjectId > rejects IDs that make the delimiter ambiguous 1ms
+ ✓ src/models/validation.test.ts > GPA validation > accepts undefined 3ms
+ ✓ src/models/validation.test.ts > GPA validation > accepts 0 0ms
+ ✓ src/models/validation.test.ts > GPA validation > accepts 2.5 0ms
+ ✓ src/models/validation.test.ts > GPA validation > accepts 4 0ms
+ ✓ src/models/validation.test.ts > GPA validation > rejects -0.01 0ms
+ ✓ src/models/validation.test.ts > GPA validation > rejects 4.01 0ms
+ ✓ src/models/validation.test.ts > GPA validation > rejects NaN 0ms
+ ✓ src/models/validation.test.ts > GPA validation > rejects Infinity 0ms
+ ✓ src/data/projects.test.ts > sample project data > gives every project a unique id 2ms
+ ✓ src/data/projects.test.ts > sample project data > only uses GPA minimums between 0.0 and 4.0 1ms
+ ✓ src/data/projects.test.ts > sample project data > includes at least one open and one closed project 0ms
+ ✓ src/data/projects.test.ts > departmentInitials > uses the first letter of the first two words 0ms
+ ✓ src/data/projects.test.ts > departmentInitials > skips symbols like & 0ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > saves a new bookmark for the student 4ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > returns an existing bookmark without writing a duplicate 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > queries bookmarks for only the requested student 0ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > removes the requested bookmark 0ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > rejects invalid IDs (, project-1) before accessing storage 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > rejects invalid IDs (student-1, ) before accessing storage 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > rejects invalid IDs (student/1, project-1) before accessing storage 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > rejects invalid IDs (student-1, project/1) before accessing storage 0ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > rejects invalid IDs (student_1, project-1) before accessing storage 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > rejects invalid IDs (student-1, project_1) before accessing storage 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > propagates read failures without attempting a write 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > propagates write failures instead of reporting success 1ms
+ ✓ src/data/savedProjects.test.ts > Save projects for later — data-access behavior > propagates delete failures 0ms
+ ✓ src/App.test.tsx > App > opens on the Discover page with the project list 166ms
+ ✓ src/App.test.tsx > App > shows a project's details when its card is clicked 53ms
+ ✓ src/App.test.tsx > App > switches pages from the navigation 60ms
+
+ Test Files  5 passed (5)
+      Tests  31 passed (31)
+   Start at  21:01:51
+   Duration  1.62s (environment 79%, setup 7%, transform 6%, tests 6%, import 2%, worker 1%)
+

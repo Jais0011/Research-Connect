@@ -1,0 +1,22 @@
+[
+  {
+    "command": "npm test -- --reporter=verbose",
+    "exit_code": 0,
+    "evidence": "unit-results.txt"
+  },
+  {
+    "command": "npm run test:db",
+    "exit_code": 0,
+    "evidence": "database-results.txt"
+  },
+  {
+    "command": "npm run lint",
+    "exit_code": 0,
+    "evidence": "lint-results.txt"
+  },
+  {
+    "command": "npm run build",
+    "exit_code": 0,
+    "evidence": "build-results.txt"
+  }
+]
