@@ -204,4 +204,4 @@ Manual testing against the acceptance criteria:
 |---|---|---|
 | Jason Banda-Cabrera | @Jais0011 | |
 | | @omayorga33 | |
-| | @Idonko5 | |
+| Casanova Chiah | @Idonko5 | |
