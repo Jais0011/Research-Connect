@@ -5,9 +5,23 @@ import { Mark } from "../components/Mark"
 import { auth } from "../firebase"
 import { loadProject } from "../data/projectRecords"
 import { loadSavedProjects, removeSavedProject } from "../data/savedProjects"
+import { loadApplicationsByStudent, splitApplications } from "../data/applications"
+import type { Application } from "../models"
 import type { ProjectView } from "../types"
 
 type Tab = "saved" | "progress" | "submitted"
+
+type TrackedApplication = { application: Application; project: ProjectView | null }
+
+const statusLabels: Record<Application["status"], string> = {
+  draft: "Draft",
+  in_progress: "In progress",
+  submitted: "Submitted",
+  reviewing: "Under review",
+  selected: "Selected",
+  rejected: "Not selected",
+  withdrawn: "Withdrawn",
+}
 
 const tabs: [Tab, string][] = [
   ["saved", "Saved"],
@@ -29,6 +43,41 @@ export function Applications({ user }: { user: User | null }) {
   const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [applications, setApplications] = useState<TrackedApplication[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    let activeRequest = true
+
+    loadApplicationsByStudent(user.uid)
+      .then((records) =>
+        Promise.all(
+          records.map(async (application) => ({
+            application,
+            project: toView(await loadProject(application.projectId)),
+          })),
+        ),
+      )
+      .then((loaded) => {
+        if (activeRequest) setApplications(loaded)
+      })
+      .catch(() => {
+        if (activeRequest) setError("Could not load your applications.")
+      })
+
+    return () => {
+      activeRequest = false
+    }
+  }, [user])
+
+  const grouped = useMemo(() => {
+    const byId = new Map(applications.map((t) => [t.application.id, t]))
+    const split = splitApplications(applications.map((t) => t.application))
+    return {
+      progress: split.progress.map((a) => byId.get(a.id)!),
+      submitted: split.submitted.map((a) => byId.get(a.id)!),
+    }
+  }, [applications])
 
   useEffect(() => {
     let activeRequest = true
@@ -89,10 +138,10 @@ export function Applications({ user }: { user: User | null }) {
   const counts = useMemo(
     () => ({
       saved: savedProjects.length,
-      progress: 0,
-      submitted: 0,
+      progress: grouped.progress.length,
+      submitted: grouped.submitted.length,
     }),
-    [savedProjects],
+    [savedProjects, grouped],
   )
 
   const currentTabLabel = tabs.find(([id]) => id === active)?.[1] ?? "Saved"
@@ -227,7 +276,28 @@ export function Applications({ user }: { user: User | null }) {
           </>
         )}
 
-        {active !== "saved" && (
+        {active !== "saved" && grouped[active].length > 0 &&
+          grouped[active].map(({ application, project }) => (
+            <div className="application-row" key={application.id}>
+              <div className={`mini-art ${project?.tone ?? "emerald"}`}>
+                {(project?.department ?? "RC").slice(0, 2).toUpperCase()}
+              </div>
+              <div className="application-info">
+                <p>{project?.department ?? "Research project"}</p>
+                <h3>{project?.title ?? "Project no longer available"}</h3>
+                <span>
+                  {active === "progress"
+                    ? `${application.completedSteps.length} of 4 steps done · next: ${application.currentStep}`
+                    : application.submittedAt
+                      ? `Submitted ${application.submittedAt.toDate().toLocaleDateString()}`
+                      : "Submitted"}
+                </span>
+              </div>
+              <strong>{statusLabels[application.status]}</strong>
+            </div>
+          ))}
+
+        {active !== "saved" && grouped[active].length === 0 && (
           <div className="empty-state">
             <Mark />
             <h3>No {currentTabLabel.toLowerCase()} items yet</h3>
